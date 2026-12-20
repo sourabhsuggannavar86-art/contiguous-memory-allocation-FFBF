@@ -1,41 +1,85 @@
 #include <stdio.h>
 
-int main() {
-    int block[20], process[20], allocation[20];
-    int m, n, i, j;
+int main()
+{
+    int n, m, i, j;
+    int block[20], process[20];
+    int first[20], best[20];
+    int b1[20], b2[20];
 
-    printf("Enter number of blocks: ");
-    scanf("%d", &m);
-
-    printf("Enter block sizes: ");
-    for(i = 0; i < m; i++)
-        scanf("%d", &block[i]);
-
-    printf("Enter number of processes: ");
+    printf("Enter number of memory blocks: ");
     scanf("%d", &n);
 
-    printf("Enter process sizes: ");
+    printf("Enter number of processes: ");
+    scanf("%d", &m);
+
+    printf("Enter memory block sizes:\n");
     for(i = 0; i < n; i++)
+    {
+        scanf("%d", &block[i]);
+        b1[i] = block[i];
+        b2[i] = block[i];
+    }
+
+    printf("Enter process sizes:\n");
+    for(i = 0; i < m; i++)
         scanf("%d", &process[i]);
 
-    for(i = 0; i < n; i++) {
-        allocation[i] = -1;
-        for(j = 0; j < m; j++) {
-            if(block[j] >= process[i]) {
-                allocation[i] = j;
-                block[j] -= process[i];
+    // FIRST FIT
+    for(i = 0; i < m; i++)
+    {
+        first[i] = -1;
+
+        for(j = 0; j < n; j++)
+        {
+            if(b1[j] >= process[i])
+            {
+                first[i] = j;
+                b1[j] -= process[i];
                 break;
             }
         }
     }
 
-    printf("\nProcess\tSize\tBlock\n");
-    for(i = 0; i < n; i++) {
-        printf("P%d\t%d\t", i+1, process[i]);
-        if(allocation[i] != -1)
-            printf("B%d\n", allocation[i]+1);
+    // BEST FIT
+    for(i = 0; i < m; i++)
+    {
+        best[i] = -1;
+        int min = 99999;
+
+        for(j = 0; j < n; j++)
+        {
+            if(b2[j] >= process[i] && b2[j] < min)
+            {
+                min = b2[j];
+                best[i] = j;
+            }
+        }
+
+        if(best[i] != -1)
+            b2[best[i]] -= process[i];
+    }
+
+    printf("\nFIRST FIT ALLOCATION\n");
+    printf("Process\tSize\tBlock\n");
+
+    for(i = 0; i < m; i++)
+    {
+        if(first[i] != -1)
+            printf("P%d\t%d\t%d\n", i+1, process[i], first[i]+1);
         else
-            printf("Not Allocated\n");
+            printf("P%d\t%d\tNot Allocated\n", i+1, process[i]);
+    }
+
+    printf("\nBEST FIT ALLOCATION\n");
+    printf("Process\tSize\tBlock\n");
+
+    for(i = 0; i < m; i++)
+    {
+        if(best[i] != -1)
+            printf("P%d\t%d\t%d\n", i+1, process[i], best[i]+1);
+        else
+            printf("P%d\t%d\tNot Allocated\n", i+1, process[i]);
     }
 
     return 0;
